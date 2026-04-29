@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Smart Diet Bulb 💡</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .bulb-off { fill: #334155; filter: none; transition: 1s; }
+        .bulb-on { fill: #fbbf24; filter: drop-shadow(0 0 50px #fbbf24); transition: 1s; }
+        @keyframes glow { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+        .glow-effect { animation: glow 2s infinite; }
+        body { background: radial-gradient(circle at center, #0f172a 0%, #020617 100%); }
+    </style>
+</head>
+<body class="text-slate-200 font-sans min-h-screen flex flex-col items-center p-6">
+
+    <header class="text-center mb-10 mt-6">
+        <h1 class="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-orange-500">
+            GEMINI DIET AI 🧠
+        </h1>
+        <p class="text-slate-400 mt-2 italic">කෘතිම බුද්ධිය ඔබේ සෞඛ්‍යය ගැන තීරණය කරයි</p>
+    </header>
+
+    <div class="max-w-5xl w-full grid grid-cols-1 md:grid-cols-2 gap-8">
+        
+        <div class="bg-slate-900/50 backdrop-blur-md p-8 rounded-3xl border border-slate-800 shadow-2xl">
+            <h2 class="text-xl font-bold mb-6 flex items-center text-yellow-500">
+                <i class="fas fa-user-edit mr-3"></i> දත්ත ඇතුළත් කරන්න
+            </h2>
+            
+            <div class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="text-xs text-slate-500 ml-1">බර (kg)</label>
+                        <input type="number" id="weight" value="65" class="w-full bg-slate-800 p-3 rounded-xl border border-slate-700 outline-none focus:border-yellow-500">
+                    </div>
+                    <div>
+                        <label class="text-xs text-slate-500 ml-1">උස (cm)</label>
+                        <input type="number" id="height" value="165" class="w-full bg-slate-800 p-3 rounded-xl border border-slate-700 outline-none focus:border-yellow-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="text-xs text-slate-500 ml-1">අද දවසේ ක්‍රියාකාරීත්වය</label>
+                    <select id="activity" class="w-full bg-slate-800 p-3 rounded-xl border border-slate-700 outline-none">
+                        <option value="sedentary">වැඩිය ඇවිදින්නේ නැහැ</option>
+                        <option value="moderate">සාමාන්‍ය වැඩ කටයුතු කරනවා</option>
+                        <option value="active">ගොඩක් වෙහෙස මහන්සි වෙනවා</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="text-xs text-slate-500 ml-1">අන්තිමට ගත් ආහාරය</label>
+                    <textarea id="lastMeal" placeholder="උදා: බත්, පරිප්පු සහ මාළු පිසිනු ලැබූ දේවල්..." class="w-full bg-slate-800 p-3 rounded-xl border border-slate-700 outline-none h-24 focus:border-yellow-500"></textarea>
+                </div>
+
+                <button onclick="askGemini()" id="aiBtn" class="w-full bg-gradient-to-r from-yellow-500 to-orange-600 text-black font-black py-4 rounded-xl hover:scale-[1.02] active:scale-95 transition-all shadow-lg shadow-yellow-900/20">
+                    AI පද්ධතියෙන් විමසන්න 🤖
+                </button>
+            </div>
+        </div>
+
+        <div class="bg-slate-900/50 backdrop-blur-md p-8 rounded-3xl border border-slate-800 shadow-2xl flex flex-col items-center justify-center text-center">
+            <div id="bulbBox" class="p-10 rounded-full border-4 border-slate-800 mb-6 transition-all duration-1000 bg-slate-800/30">
+                <svg id="bulbIcon" class="bulb-off w-32 h-32" viewBox="0 0 24 24">
+                    <path d="M12 2C8.13 2 5 5.13 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.87-3.13-7-7-7zm2.85 11.1l-.85.6V16h-4v-2.3l-.85-.6A4.997 4.997 0 017 9c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.63-.8 3.06-2.15 4.1zM9 19h6v1H9v-1zm1 2h4v1h-4v-1z"/>
+                </svg>
+            </div>
+            <div id="aiResponse" class="text-slate-400 min-h-[100px]">
+                ඔබේ විස්තර ලබා දී බොත්තම එබූ පසු කෘතිම බුද්ධිය මගින් උපදෙස් ලබා දෙනු ඇත.
+            </div>
+        </div>
+
+    </div>
+
+    <footer class="mt-auto py-8 text-slate-600 text-sm">
+        Developed with Gemini AI Integration &bull; 2026
+    </footer>
+
+    <script>
+        // මෙන්න ඔයාගේ API Key එක සම්බන්ධ කරලා තියෙන්නේ
+        const API_KEY = "AIzaSyCupl_k4ckq44NHcVYNlz1ramjllDWuzLA";
+
+        async function askGemini() {
+            const weight = document.getElementById('weight').value;
+            const height = document.getElementById('height').value;
+            const activity = document.getElementById('activity').value;
+            const lastMeal = document.getElementById('lastMeal').value;
+            const btn = document.getElementById('aiBtn');
+            const aiResponse = document.getElementById('aiResponse');
+            const bulb = document.getElementById('bulbIcon');
+            const bulbBox = document.getElementById('bulbBox');
+
+            if (!lastMeal) {
+                alert("කරුණාකර අන්තිමට කෑවේ මොනවාදැයි සටහන් කරන්න.");
+                return;
+            }
+
+            // Reset UI for new request
+            btn.innerText = "Gemini කල්පනා කරමින් පවතියි... 💡";
+            btn.disabled = true;
+            aiResponse.innerText = "දත්ත විශ්ලේෂණය කරමින් පවතියි...";
+            bulb.classList.replace('bulb-on', 'bulb-off');
+            bulb.classList.remove('glow-effect');
+            bulbBox.classList.remove('border-yellow-500', 'bg-yellow-500/10');
+
+            // Construct Prompt
+            const prompt = `මම ශ්‍රී ලාංකිකයෙක්. මගේ බර ${weight}kg, උස ${height}cm, ක්‍රියාකාරීත්වය ${activity} මට්ටමේ පවතී. අන්තිමට මම ආහාරයට ගත්තේ "${lastMeal}". මම මහත් නොවී සිරුරේ බර පාලනය කර ගැනීමට නම්, ඊළඟ ආහාර වේල තව පැය කීයකින් ගත යුතුද? සහ ඊට සුදුසු ලංකාවේ පවතින සෞඛ්‍යාරක්ෂිත කෑමක් කෙටියෙන් යෝජනා කරන්න. පිළිතුර සිංහලෙන් ලබා දෙන්න.`;
+
+            try {
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${API_KEY}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: prompt }] }]
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.candidates && data.candidates.length > 0) {
+                    const resultText = data.candidates[0].content.parts[0].text;
+                    
+                    // Display response
+                    aiResponse.innerHTML = `<div class="text-left bg-slate-800/50 p-4 rounded-xl border border-slate-700 text-slate-200">${resultText}</div>`;
+                    
+                    // Activate Bulb Effect
+                    bulb.classList.replace('bulb-off', 'bulb-on');
+                    bulb.classList.add('glow-effect');
+                    bulbBox.classList.add('border-yellow-500', 'bg-yellow-500/10');
+                } else {
+                    aiResponse.innerText = "පිළිතුරක් ලබා ගැනීමට නොහැකි විය. නැවත උත්සාහ කරන්න.";
+                }
+
+            } catch (error) {
+                console.error("Error:", error);
+                aiResponse.innerText = "සර්වර් එක සමඟ සම්බන්ධ වීමේ දෝෂයක් පවතී.";
+            } finally {
+                btn.innerText = "AI පද්ධතියෙන් විමසන්න 🤖";
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
